@@ -8,6 +8,8 @@ Run your work: python drill.py
 Test your work: the autograder runs automatically when you open a PR.
 """
 
+import token
+
 import spacy
 
 nlp = spacy.load("en_core_web_sm")
@@ -31,8 +33,18 @@ def preprocess_text(text, stop_words):
     """
     # TODO: Call nlp(text), iterate tokens, skip token.is_punct and
     #       token.is_space, lowercase token.text, drop stop words
-    pass
+    doc = nlp(text) # nlp make spacy spilt the textinto tokens
+    clean_tokens = []
 
+    for token in doc:   
+        if not token.is_punct and not token.is_space:
+            word = token.text.lower() # خليه lowercase
+            print(f"CLEAN TOKEN: {word}")
+            if word not in stop_words:
+               clean_tokens.append(word)
+
+    return clean_tokens
+    pass
 
 def extract_linguistic_annotations(text):
     """Extract linguistic annotations for each token in the text.
@@ -45,7 +57,12 @@ def extract_linguistic_annotations(text):
         token. Use spaCy's .text, .pos_, and .dep_ attributes.
     """
     # TODO: Process text with spaCy and build annotation tuples
-    pass
+    doc = nlp(text)
+    annotations = []
+    for token in doc:
+        annotation = (token.text, token.pos_, token.dep_)
+        annotations.append(annotation)
+    return annotations
 
 
 def extract_entities(text):
@@ -60,6 +77,12 @@ def extract_entities(text):
         and .label_ attributes.
     """
     # TODO: Process text with spaCy and extract entity tuples
+    doc = nlp(text)
+    entities = []
+    for ent in doc.ents:
+        entity_tuple = (ent.text, ent.label_)
+        entities.append(entity_tuple)
+    return entities
     pass
 
 
@@ -77,11 +100,13 @@ if __name__ == "__main__":
         print(f"Cleaned tokens ({len(tokens)}): {tokens[:10]}...")
 
     # Task 2: Linguistic annotations
-    annotations = extract_linguistic_annotations(sample)
+    annotations = extract_linguistic_annotations(sample) 
+
     if annotations is not None:
         print(f"\nAnnotations ({len(annotations)} tokens):")
-        for tok, pos, dep in annotations[:5]:
+        for tok, pos, dep in annotations[:5]: # خذ أول 5 tuples من القائمة
             print(f"  {tok:15s} {pos:8s} {dep}")
+
 
     # Task 3: Named entities
     entities = extract_entities(sample)
